@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login & Register</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f172a,#2563eb);
+}
+
+.container{
+  width:100%;
+  max-width:1000px;
+  background:white;
+  border-radius:25px;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+}
+
+.left{
+  background:linear-gradient(135deg,#2563eb,#38bdf8);
+  color:white;
+  padding:60px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.left h1{
+  font-size:45px;
+  margin-bottom:20px;
+}
+
+.right{
+  padding:50px;
+}
+
+.tabs{
+  display:flex;
+  gap:20px;
+  margin-bottom:30px;
+}
+
+.tabs button{
+  flex:1;
+  padding:12px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.active{
+  background:#2563eb;
+  color:white;
+}
+
+.form-box input{
+  width:100%;
+  padding:14px;
+  margin-bottom:18px;
+  border-radius:10px;
+  border:1px solid #cbd5e1;
+}
+
+.form-box button{
+  width:100%;
+  padding:14px;
+  border:none;
+  border-radius:10px;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+}
+
+.hidden{
+  display:none;
+}
+
+.back-home{
+  display:inline-block;
+  margin-top:20px;
+  color:#2563eb;
+  text-decoration:none;
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="left">
+
+    <h1>Welcome To ShopEase</h1>
+
+    <p>
+      Professional ecommerce website using Spring Boot backend.
+    </p>
+
+  </div>
+
+  <div class="right">
+
+    <div class="tabs">
+      <button class="active" id="loginTab" onclick="showLogin()">Login</button>
+      <button id="registerTab" onclick="showRegister()">Register</button>
+    </div>
+
+    <div class="form-box" id="loginForm">
+
+      <input type="email" id="loginEmail" placeholder="Email Address">
+
+      <input type="password" id="loginPassword" placeholder="Password">
+
+      <button onclick="loginUser()">Login</button>
+
+    </div>
+
+    <div class="form-box hidden" id="registerForm">
+
+      <input type="text" id="registerName" placeholder="Full Name">
+
+      <input type="email" id="registerEmail" placeholder="Email Address">
+
+      <input type="password" id="registerPassword" placeholder="Password">
+
+      <button onclick="registerUser()">Register</button>
+
+    </div>
+
+    <a href="index.html" class="back-home">← Back To Home</a>
+
+  </div>
+
+</div>
+
+<script>
+
+const API_URL='http://localhost:8180';
+
+function showLogin(){
+
+  document.getElementById('loginForm').classList.remove('hidden');
+  document.getElementById('registerForm').classList.add('hidden');
+
+  document.getElementById('loginTab').classList.add('active');
+  document.getElementById('registerTab').classList.remove('active');
+}
+
+function showRegister(){
+
+  document.getElementById('registerForm').classList.remove('hidden');
+  document.getElementById('loginForm').classList.add('hidden');
+
+  document.getElementById('registerTab').classList.add('active');
+  document.getElementById('loginTab').classList.remove('active');
+}
+
+async function registerUser(){
+
+  const user={
+
+    name:document.getElementById('registerName').value,
+
+    email:document.getElementById('registerEmail').value,
+
+    password:document.getElementById('registerPassword').value
+  };
+
+  const response=await fetch(`${API_URL}/api/auth/register`,{
+
+    method:'POST',
+
+    headers:{
+      'Content-Type':'application/json'
+    },
+
+    body:JSON.stringify(user)
+  });
+
+  const result=await response.text();
+
+  alert(result);
+
+  showLogin();
+}
+
+async function loginUser(){
+
+  const user={
+
+    email:document.getElementById('loginEmail').value,
+
+    password:document.getElementById('loginPassword').value
+  };
+
+  const response=await fetch(`${API_URL}/api/auth/login`,{
+
+    method:'POST',
+
+    headers:{
+      'Content-Type':'application/json'
+    },
+
+    body:JSON.stringify(user)
+  });
+
+  const result=await response.text();
+
+  if(result==='Login Successful'){
+
+    localStorage.setItem('userEmail',user.email);
+
+    alert(result);
+
+    window.location.href='index.html';
+
+  }else{
+    alert(result);
+  }
+}
+
+</script>
+
+</body>
+</html>
